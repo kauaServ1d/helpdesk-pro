@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpDesk Pro — Sistema de Chamados</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>HelpDesk <span>Pro</span></h1>
+    <p>Abertura e gestão de chamados de suporte técnico.</p>
+  </header>
+  <main>
+    <section class="stats">
+      <div class="card stat"><div class="label">Total de chamados</div><div class="value" id="stat-total">0</div></div>
+      <div class="card stat"><div class="label">Abertos</div><div class="value" id="stat-abertos">0</div></div>
+      <div class="card stat"><div class="label">Em andamento</div><div class="value" id="stat-andamento">0</div></div>
+      <div class="card stat"><div class="label">Resolvidos</div><div class="value" id="stat-resolvidos">0</div></div>
+    </section>
+
+    <section class="card">
+      <form class="grid" id="form-chamado">
+        <label>Título do chamado
+          <input id="titulo" required placeholder="Ex.: Computador não liga">
+        </label>
+        <label>Solicitante
+          <input id="solicitante" required placeholder="Nome de quem pediu">
+        </label>
+        <label>Categoria
+          <select id="categoria">
+            <option>Hardware</option><option>Software</option>
+            <option>Rede</option><option>Acesso e senhas</option><option>Outro</option>
+          </select>
+        </label>
+        <label>Prioridade
+          <select id="prioridade">
+            <option>Baixa</option><option selected>Média</option><option>Alta</option>
+          </select>
+        </label>
+        <button type="submit">Abrir chamado</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <input id="busca" placeholder="Buscar por título ou solicitante...">
+        <select id="filtro-status">
+          <option value="">Todos os status</option>
+          <option>Aberto</option><option>Em andamento</option><option>Resolvido</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Chamado</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th></th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+      <p class="empty" id="vazio" hidden>Nenhum chamado encontrado.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
