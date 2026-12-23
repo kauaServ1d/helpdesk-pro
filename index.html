@@ -4,59 +4,136 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HelpDesk Pro — Sistema de Chamados</title>
+  <meta name="description" content="Abertura e gestão de chamados de suporte técnico com dashboard, SLA por prioridade, filtros e histórico de atendimento.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>HelpDesk <span>Pro</span></h1>
-    <p>Abertura e gestão de chamados de suporte técnico.</p>
-  </header>
-  <main>
-    <section class="stats">
-      <div class="card stat"><div class="label">Total de chamados</div><div class="value" id="stat-total">0</div></div>
-      <div class="card stat"><div class="label">Abertos</div><div class="value" id="stat-abertos">0</div></div>
-      <div class="card stat"><div class="label">Em andamento</div><div class="value" id="stat-andamento">0</div></div>
-      <div class="card stat"><div class="label">Resolvidos</div><div class="value" id="stat-resolvidos">0</div></div>
-    </section>
-
-    <section class="card">
-      <form class="grid" id="form-chamado">
-        <label>Título do chamado
-          <input id="titulo" required placeholder="Ex.: Computador não liga">
-        </label>
-        <label>Solicitante
-          <input id="solicitante" required placeholder="Nome de quem pediu">
-        </label>
-        <label>Categoria
-          <select id="categoria">
-            <option>Hardware</option><option>Software</option>
-            <option>Rede</option><option>Acesso e senhas</option><option>Outro</option>
-          </select>
-        </label>
-        <label>Prioridade
-          <select id="prioridade">
-            <option>Baixa</option><option selected>Média</option><option>Alta</option>
-          </select>
-        </label>
-        <button type="submit">Abrir chamado</button>
-      </form>
-    </section>
-
-    <section class="card">
-      <div class="toolbar">
-        <input id="busca" placeholder="Buscar por título ou solicitante...">
-        <select id="filtro-status">
-          <option value="">Todos os status</option>
-          <option>Aberto</option><option>Em andamento</option><option>Resolvido</option>
-        </select>
+  <header class="topo">
+    <div class="container topo-inner">
+      <div>
+        <h1>🎧 HelpDesk <span>Pro</span></h1>
+        <p>Abertura e gestão de chamados de suporte técnico, com SLA e histórico de atendimento.</p>
       </div>
-      <table>
-        <thead><tr><th>#</th><th>Chamado</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th></th></tr></thead>
-        <tbody id="lista"></tbody>
-      </table>
-      <p class="empty" id="vazio" hidden>Nenhum chamado encontrado.</p>
+      <button class="btn btn-ghost" id="btn-restaurar" type="button">↺ Restaurar exemplos</button>
+    </div>
+  </header>
+
+  <div class="demo-bar">Modo demonstração — os chamados ficam salvos apenas neste navegador (localStorage).</div>
+
+  <main class="container">
+    <!-- Dashboard -->
+    <section class="stats" aria-label="Indicadores">
+      <div class="card stat"><div class="label">Total de chamados</div><div class="value" id="stat-total">0</div></div>
+      <div class="card stat"><div class="label">🔴 Abertos</div><div class="value" id="stat-abertos">0</div></div>
+      <div class="card stat"><div class="label">🟡 Em atendimento</div><div class="value" id="stat-atendimento">0</div></div>
+      <div class="card stat"><div class="label">🟢 Resolvidos</div><div class="value" id="stat-resolvidos">0</div></div>
+      <div class="card stat alerta"><div class="label">⏰ Vencendo / vencidos</div><div class="value" id="stat-sla">0</div></div>
     </section>
+
+    <section class="card prioridades" aria-label="Chamados por prioridade">
+      <h2>Chamados ativos por prioridade</h2>
+      <div id="barras-prioridade"></div>
+    </section>
+
+    <div class="layout">
+      <!-- Novo chamado -->
+      <section class="card">
+        <h2>➕ Abrir chamado</h2>
+        <form id="form-chamado" class="form">
+          <label>Título do chamado
+            <input id="titulo" required maxlength="90" placeholder="Ex.: Computador não liga">
+          </label>
+          <label>Solicitante
+            <input id="solicitante" required maxlength="60" placeholder="Nome de quem pediu">
+          </label>
+          <label>Setor
+            <input id="setor" maxlength="40" placeholder="Ex.: Recepção, Financeiro, RH">
+          </label>
+          <div class="form-2col">
+            <label>Categoria
+              <select id="categoria">
+                <option>Hardware</option>
+                <option>Software</option>
+                <option>Rede</option>
+                <option>Acesso e senhas</option>
+                <option>Impressora</option>
+                <option>E-mail</option>
+                <option>Outro</option>
+              </select>
+            </label>
+            <label>Prioridade
+              <select id="prioridade">
+                <option>Baixa</option>
+                <option selected>Média</option>
+                <option>Alta</option>
+                <option>Urgente</option>
+              </select>
+            </label>
+          </div>
+          <p class="sla-info" id="sla-info"></p>
+          <label>Descrição do problema
+            <textarea id="descricao" rows="3" maxlength="600" placeholder="Descreva o que está acontecendo, desde quando e o que já foi tentado..."></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Abrir chamado</button>
+        </form>
+      </section>
+
+      <!-- Lista -->
+      <section class="card lista-card">
+        <h2>📋 Chamados</h2>
+        <div class="toolbar">
+          <input id="busca" type="search" placeholder="Buscar por título, solicitante, setor ou protocolo...">
+          <select id="filtro-status" aria-label="Filtrar por status">
+            <option value="">Todos os status</option>
+            <option>Aberto</option>
+            <option>Em atendimento</option>
+            <option>Resolvido</option>
+          </select>
+          <select id="filtro-prioridade" aria-label="Filtrar por prioridade">
+            <option value="">Todas as prioridades</option>
+            <option>Urgente</option>
+            <option>Alta</option>
+            <option>Média</option>
+            <option>Baixa</option>
+          </select>
+          <select id="filtro-categoria" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            <option>Hardware</option>
+            <option>Software</option>
+            <option>Rede</option>
+            <option>Acesso e senhas</option>
+            <option>Impressora</option>
+            <option>E-mail</option>
+            <option>Outro</option>
+          </select>
+          <select id="ordenacao" aria-label="Ordenar chamados">
+            <option value="recentes">Mais recentes</option>
+            <option value="antigos">Mais antigos</option>
+            <option value="prioridade">Maior prioridade</option>
+            <option value="sla">SLA mais apertado</option>
+          </select>
+        </div>
+        <div id="lista" class="lista"></div>
+        <p class="empty" id="vazio" hidden>Nenhum chamado encontrado com esses filtros.</p>
+      </section>
+    </div>
   </main>
+
+  <!-- Detalhe do chamado -->
+  <div class="modal-fundo" id="modal-fundo" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detalhe-titulo">
+      <button class="modal-fechar" id="modal-fechar" type="button" aria-label="Fechar">✕</button>
+      <div id="detalhe-conteudo"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="container rodape">
+    HelpDesk Pro · Projeto de portfólio de Kauã Silva de Souza Levino ·
+    <a href="https://github.com/kauaServ1d" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>
